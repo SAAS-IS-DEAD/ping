@@ -1,0 +1,26 @@
+services:
+  backend:
+    build:
+      target: development
+    init: true
+    command:
+      - sh
+      - -ec
+      - |
+        npm run build
+        ./node_modules/.bin/tsc -p tsconfig.build.json --watch --preserveWatchOutput &
+        exec node --watch dist/server.js
+    volumes:
+      - ./apps/backend/src:/app/src:ro
+
+  frontend:
+    build:
+      target: development
+    init: true
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "80", "--strictPort"]
+    environment:
+      API_PROXY_TARGET: http://backend:3000
+    volumes:
+      - ./apps/frontend/src:/app/src:ro
+      - ./apps/frontend/index.html:/app/index.html:ro
+      - ./apps/frontend/vite.config.ts:/app/vite.config.ts:ro

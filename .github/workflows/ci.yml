@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: make lint
+
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: make typecheck
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: make test
+
+  build:
+    needs: [lint, typecheck, test]
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [backend, frontend]
+    env:
+      SERVICE: ${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t "$SERVICE:$GITHUB_SHA" "apps/$SERVICE"
+      - name: Export image for E2E and publication
+        run: docker save "$SERVICE:$GITHUB_SHA" | gzip -1 > "$RUNNER_TEMP/image.tar.gz"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image-${{ matrix.service }}
+          path: ${{ runner.temp }}/image.tar.gz
+          retention-days: 1
+          compression-level: 0
+
+  e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE_PROJECT_NAME: ping-e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.13.1
+          cache: npm
+          cache-dependency-path: apps/frontend/package-lock.json
+      - run: npm ci
+        working-directory: apps/frontend
+      - run: npm exec -- playwright install --with-deps chromium
+        working-directory: apps/frontend
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: image-*
+          path: ${{ runner.temp }}/images
+      - name: Start the built images on localhost
+        run: |
+          for service in backend frontend; do
+            docker load -i "$RUNNER_TEMP/images/image-$service/image.tar.gz"
+            docker tag "$service:$GITHUB_SHA" "$COMPOSE_PROJECT_NAME-$service:latest"
+          done
+          docker compose up -d --no-build --pull never
+      - run: make e2e
+      - if: failure()
+        run: docker compose logs --no-color
+      - if: always()
+        run: docker compose down --remove-orphans
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [build, e2e]
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+      contents: read
+    strategy:
+      matrix:
+        service: [backend, frontend]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: image-${{ matrix.service }}
+          path: ${{ runner.temp }}
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish image to GHCR
+        env:
+          SERVICE: ${{ matrix.service }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}/$SERVICE"
+          docker load -i "$RUNNER_TEMP/image.tar.gz"
+          docker tag "$SERVICE:$GITHUB_SHA" "$image:$GITHUB_SHA"
+          docker tag "$SERVICE:$GITHUB_SHA" "$image:main"
+          docker push "$image:$GITHUB_SHA"
+          docker push "$image:main"

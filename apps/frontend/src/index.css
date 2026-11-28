@@ -1,0 +1,146 @@
+@import "tailwindcss";
+:root {
+	font-family: "Inter", system-ui, sans-serif;
+	color: #172e35;
+	background: #f4f7f6;
+	font-size: 16px;
+}
+body {
+	margin: 0;
+}
+main {
+	width: min(100% - 2rem, 38rem);
+	margin: clamp(2rem, 10vh, 7rem) auto;
+}
+.heading {
+	display: flex;
+	align-items: center;
+	gap: 0.8rem;
+	margin-bottom: 1.8rem;
+}
+.signal {
+	display: grid;
+	place-items: center;
+	width: 2.7rem;
+	height: 2.7rem;
+	border-radius: 0.8rem;
+	background: #d5eee4;
+	color: #166b56;
+	font: bold 2rem monospace;
+}
+h1 {
+	font-size: clamp(2rem, 6vw, 2.8rem);
+	line-height: 1.15;
+	font-weight: 650;
+	letter-spacing: -0.05em;
+}
+form,
+.results,
+.notice {
+	padding: clamp(1.2rem, 5vw, 2rem);
+	border: 1px solid #d5dfdb;
+	border-radius: 1rem;
+	background: white;
+}
+.field {
+	display: grid;
+	gap: 0.45rem;
+	align-content: start;
+}
+label,
+th {
+	font-weight: 600;
+	font-size: 0.9rem;
+}
+input,
+select {
+	height: 2.8rem;
+	border: 1px solid #aabab4;
+	border-radius: 0.4rem;
+	padding: 0 0.75rem;
+	background: #fff;
+	color: inherit;
+}
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+	outline: 2px solid #16755c;
+	outline-offset: 2px;
+}
+.options {
+	display: grid;
+	grid-template-columns: 1fr 2fr;
+	gap: 1rem;
+	margin: 1.25rem 0 1.5rem;
+}
+button {
+	background: #17644f;
+	color: white;
+	height: 2.8rem;
+	cursor: pointer;
+}
+button:hover {
+	background: #104d3d;
+}
+button:disabled {
+	cursor: wait;
+}
+.results,
+.notice {
+	margin-top: 1rem;
+}
+.results header {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.7rem;
+	flex-wrap: wrap;
+}
+.results h2 {
+	font-size: 1.3rem;
+	font-weight: 650;
+}
+.results header p,
+td:last-child,
+.results strong {
+	font-family: "IBM Plex Mono", monospace;
+	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;
+}
+table {
+	width: 100%;
+	border-collapse: collapse;
+	margin: 1rem 0;
+	text-align: left;
+}
+th,
+td {
+	padding: 0.7rem 0.3rem;
+	border-bottom: 1px solid #dce6e1;
+}
+td:last-child,
+th:last-child {
+	text-align: right;
+}
+.results footer {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	color: #155e49;
+}
+.notice,
+.error {
+	color: #963c2e;
+}
+.error {
+	font-size: 0.85rem;
+}
+@media (max-width: 380px) {
+	.options {
+		grid-template-columns: 1fr;
+	}
+	th,
+	td {
+		font-size: 0.85rem;
+	}
+}
