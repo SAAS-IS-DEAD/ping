@@ -3,6 +3,7 @@ import tailwind from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 export default defineConfig({
+	base: "./",
 	resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
 	plugins: [react(), tailwind()],
 	server: {

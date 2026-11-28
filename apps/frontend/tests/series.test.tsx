@@ -47,7 +47,7 @@ it.each(["sequential", "parallel"])(
 		fireEvent.submit(screen.getByRole("form"))
 		expect(fetcher).toHaveBeenCalledTimes(1)
 		expect(fetcher).toHaveBeenCalledWith(
-			"/api/ping",
+			"./api/ping",
 			expect.objectContaining({
 				body: JSON.stringify({ target: "frontend", count: 3, mode }),
 			}),

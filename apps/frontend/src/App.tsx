@@ -81,7 +81,7 @@ export function App() {
 		pending.current = true
 		setBusy(true)
 		try {
-			const response = await fetch("/api/ping", {
+			const response = await fetch("./api/ping", {
 				method: "POST",
 				headers: { "content-type": "application/json" },
 				body: JSON.stringify(input),

@@ -12,7 +12,7 @@ test.beforeAll(async ({ request }) => {
 for (const mode of ["sequential", "parallel"]) {
 	test(`displays a completed ${mode} series`, async ({ page }) => {
 		// Arrange
-		await page.goto("/")
+		await page.goto(mode === "parallel" ? "/ping/" : "/")
 		await page
 			.getByRole("textbox", { name: "Адрес", exact: true })
 			.fill("frontend")
