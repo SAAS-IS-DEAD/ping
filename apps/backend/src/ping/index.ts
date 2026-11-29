@@ -1,4 +1,4 @@
-import { isIP } from "node:net"
+import { isIP, isIPv6 } from "node:net"
 import { validate } from "./input.js"
 import { resolveTarget } from "./resolve.js"
 import { openTransport, type Transport } from "./transport.js"
@@ -7,7 +7,7 @@ import type { Iteration, Result } from "./types.js"
 interface Dependencies {
 	now: () => number
 	resolve: typeof resolveTarget
-	open: (ip: string, target: string) => Transport
+	open: (ip: string, target: URL) => Transport
 }
 class Deadline extends Error {}
 /** Compare the receipt time as well as setting a timer: callbacks may run after their due time. */
@@ -76,10 +76,16 @@ export function createPing({ now, resolve, open }: Dependencies) {
 		if ("status" in input)
 			return { status: input.status, message: input.message }
 		signal.throwIfAborted()
-		let ip = input.target
+		const targetUrl = /^https?:\/\//i.test(input.target)
+			? new URL(input.target)
+			: new URL(
+					`http://${isIPv6(input.target) ? `[${input.target}]` : input.target}/`,
+				)
+		const hostname = targetUrl.hostname.replace(/^\[|\]$/g, "")
+		let ip = hostname
 		if (!isIP(ip)) {
 			try {
-				ip = await until(deadline, now, signal, (s) => resolve(input.target, s))
+				ip = await until(deadline, now, signal, (s) => resolve(hostname, s))
 			} catch {
 				signal.throwIfAborted()
 				return {
@@ -95,7 +101,7 @@ export function createPing({ now, resolve, open }: Dependencies) {
 		let openError: unknown
 		if (now() < deadline) {
 			try {
-				socket = open(ip, input.target)
+				socket = open(ip, targetUrl)
 			} catch (err) {
 				openError = err
 			}
@@ -165,7 +171,7 @@ export function createPing({ now, resolve, open }: Dependencies) {
 	}
 }
 /**
- * Check one IPv4 address, IPv6 address or DNS name from this host.
+ * Check one IPv4 address, IPv6 address DNS name or HTTP(S) URL from this host.
  * @param target Address to resolve and probe.
  * @param count Integer from 1 through 10.
  * @param mode Send after each terminal outcome (sequential) or start all probes (parallel).

@@ -114,7 +114,7 @@ export function App() {
 					<label htmlFor="target">Адрес</label>
 					<Input
 						id="target"
-						placeholder="IP-адрес или домен"
+						placeholder="IP-адрес, домен или https://…"
 						autoComplete="off"
 						spellCheck={false}
 						value={target}

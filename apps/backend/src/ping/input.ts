@@ -1,6 +1,21 @@
 import type { InputError, PingInput } from "./types.js"
 
 function validTarget(value: string): boolean {
+	if (!/^https?:\/\//i.test(value)) return validHost(value)
+	if (/^[a-z]+:\/\/[/\\]|[\s\\]/i.test(value)) return false
+	try {
+		const url = new URL(value)
+		return (
+			!url.username &&
+			!url.password &&
+			validHost(url.hostname.replace(/^\[|\]$/g, ""))
+		)
+	} catch {
+		return false
+	}
+}
+
+function validHost(value: string): boolean {
 	if (value.includes(":")) {
 		if (!/^[a-f\d:.]+$/i.test(value)) return false
 		try {
@@ -32,8 +47,7 @@ export function validate(
 		return {
 			status: "invalid_input",
 			field: "target",
-			message:
-				"Введите IP-адрес или домен, например 127.0.0.1 или example.org.",
+			message: "Введите IP-адрес, домен или URL, например https://example.org.",
 		}
 	if (
 		typeof count !== "number" ||

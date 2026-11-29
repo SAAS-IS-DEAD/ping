@@ -10,7 +10,7 @@ it("corrects invalid address and count before first fetch", async () => {
 	const fetcher = vi.fn(async () =>
 		Response.json({
 			status: "completed",
-			target: "frontend",
+			target: "https://hr.etolegko-pro.ru",
 			ip: "::1",
 			count: 1,
 			mode: "sequential",
@@ -24,7 +24,7 @@ it("corrects invalid address and count before first fetch", async () => {
 	submit()
 	expect(screen.getByRole("alert").textContent).toContain("example.org")
 	fireEvent.change(screen.getByLabelText("Адрес"), {
-		target: { value: " frontend " },
+		target: { value: " https://hr.etolegko-pro.ru " },
 	})
 	fireEvent.change(screen.getByLabelText("Количество"), {
 		target: { value: "0" },
@@ -36,7 +36,7 @@ it("corrects invalid address and count before first fetch", async () => {
 		target: { value: "1" },
 	})
 	submit()
-	await screen.findByText("frontend · ::1")
+	await screen.findByText("https://hr.etolegko-pro.ru · ::1")
 	expect(screen.getByRole("cell", { name: "5 мс" })).toBeTruthy()
 	expect(screen.getByRole("cell", { name: "0 Б" })).toBeTruthy()
 	expect(fetcher).toHaveBeenCalledTimes(1)

@@ -16,6 +16,8 @@ it.each([
 	" EXAMPLE.org. ",
 	"frontend",
 	"xn--e1afmkfd.xn--p1ai",
+	"https://hr.etolegko-pro.ru",
+	"http://[::1]:8080/file?q=1",
 	longest,
 ])("accepts %s", (target) =>
 	expect(validate(target, 10, "parallel")).toEqual({
@@ -29,7 +31,9 @@ it.each([
 	"  ",
 	"127.1",
 	"999.1.1.1",
-	"https://x/y",
+	"ftp://example.org/x",
+	"https://user:secret@example.org/",
+	"https://",
 	"example.org:443",
 	"a b",
 	"-host",
